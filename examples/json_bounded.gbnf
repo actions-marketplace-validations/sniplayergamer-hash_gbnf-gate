@@ -1,0 +1,9 @@
+# Bounded JSON object grammar safe for local LLM structured output (llama.cpp / vLLM / XGrammar)
+root   ::= "{" ws pair ("," ws pair){0,16} ws "}"
+pair   ::= string ws ":" ws value
+value  ::= string | number | boolean | "null" | array
+array  ::= "[" ws (value ("," ws value){0,16})? ws "]"
+string ::= "\"" ([^"\\\x00-\x1f] | "\\" ["\\/bfnrt]){0,128} "\""
+number ::= "-"? ("0" | [1-9] [0-9]{0,12}) ("." [0-9]{1,6})?
+boolean ::= "true" | "false"
+ws     ::= [ \t\n]{0,4}

@@ -1,0 +1,105 @@
+name: "GBNF Gate"
+description: "Offline static linter and CI gate for llama.cpp, XGrammar, and vLLM GBNF grammars."
+author: "sniplayergamer-hash"
+branding:
+  icon: "shield"
+  color: "blue"
+
+inputs:
+  paths:
+    description: "Whitespace-separated .gbnf files or directories to lint"
+    required: false
+    default: "."
+  format:
+    description: "Output format: text, json, sarif, github, or md"
+    required: false
+    default: "github"
+  entry:
+    description: "Expected entry rule name"
+    required: false
+    default: "root"
+  ignore:
+    description: "Comma-separated rule IDs to ignore (e.g. GB011,GB012)"
+    required: false
+    default: ""
+  strict:
+    description: "Treat warnings as errors (true/false)"
+    required: false
+    default: "false"
+  max-rules:
+    description: "Optional maximum allowed rule count"
+    required: false
+    default: ""
+  max-depth:
+    description: "Optional maximum allowed nesting depth"
+    required: false
+    default: ""
+  sarif-out:
+    description: "Optional path to write SARIF 2.1.0 report"
+    required: false
+    default: ""
+
+outputs:
+  exit-code:
+    description: "Exit code returned by gbnf-gate (0=pass, 1=findings, 2=error)"
+    value: ${{ steps.run-gbnf-gate.outputs.exit_code }}
+
+runs:
+  using: "composite"
+  steps:
+    - name: Run gbnf-gate
+      id: run-gbnf-gate
+      shell: bash
+      env:
+        ACTION_PATH: ${{ github.action_path }}
+        INPUT_PATHS: ${{ inputs.paths }}
+        INPUT_FORMAT: ${{ inputs.format }}
+        INPUT_ENTRY: ${{ inputs.entry }}
+        INPUT_IGNORE: ${{ inputs.ignore }}
+        INPUT_STRICT: ${{ inputs.strict }}
+        INPUT_MAX_RULES: ${{ inputs.max-rules }}
+        INPUT_MAX_DEPTH: ${{ inputs.max-depth }}
+        INPUT_SARIF_OUT: ${{ inputs.sarif-out }}
+      run: |
+        python3 - << 'PYEOF'
+        import os, shlex, subprocess, sys
+
+        action_path = os.environ["ACTION_PATH"]
+        env = os.environ.copy()
+        existing = env.get("PYTHONPATH", "")
+        env["PYTHONPATH"] = action_path + (os.pathsep + existing if existing else "")
+
+        fmt = os.environ.get("INPUT_FORMAT", "github")
+        if fmt not in {"text", "json", "sarif", "github", "md"}:
+            print(f"gbnf-gate action error: unsupported format {fmt!r}", file=sys.stderr)
+            sys.exit(2)
+
+        paths = shlex.split(os.environ.get("INPUT_PATHS", ".")) or ["."]
+        for p in paths:
+            if p.startswith("-"):
+                print(f"gbnf-gate action error: option-like path rejected: {p!r}", file=sys.stderr)
+                sys.exit(2)
+
+        cmd = [sys.executable, "-m", "gbnf_gate.cli", "lint"]
+        cmd += ["--format", fmt]
+        cmd += ["--entry", os.environ.get("INPUT_ENTRY", "root")]
+
+        if os.environ.get("INPUT_IGNORE"):
+            cmd += ["--ignore", os.environ["INPUT_IGNORE"]]
+        if os.environ.get("INPUT_STRICT", "").lower() == "true":
+            cmd.append("--strict")
+        if os.environ.get("INPUT_MAX_RULES"):
+            cmd += ["--max-rules", os.environ["INPUT_MAX_RULES"]]
+        if os.environ.get("INPUT_MAX_DEPTH"):
+            cmd += ["--max-depth", os.environ["INPUT_MAX_DEPTH"]]
+        if os.environ.get("INPUT_SARIF_OUT"):
+            cmd += ["--sarif-out", os.environ["INPUT_SARIF_OUT"]]
+        cmd += ["--", *paths]
+
+        proc = subprocess.run(cmd, env=env)
+        gh_out = os.environ.get("GITHUB_OUTPUT")
+        if gh_out:
+            with open(gh_out, "a", encoding="utf-8") as fh:
+                fh.write(f"exit_code={proc.returncode}\n")
+        sys.exit(proc.returncode)
+        PYEOF

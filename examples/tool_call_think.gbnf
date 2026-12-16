@@ -1,0 +1,6 @@
+# Reasoning + structured tool-call grammar using llama.cpp special tokenizer tokens
+root      ::= <think> thought </think> "\n" tool-call
+thought   ::= [a-zA-Z0-9 .,;:!?()\n-]{1,256}
+tool-call ::= "{\"tool\":\"" tool-name "\",\"args\":{" arg-pair ("," arg-pair){0,8} "}}"
+tool-name ::= "search" | "calculate" | "fetch_doc"
+arg-pair  ::= "\"" [a-z_]{1,24} "\":\"" [^"\\\n]{0,64} "\""

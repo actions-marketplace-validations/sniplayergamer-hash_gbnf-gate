@@ -1,0 +1,38 @@
+[build-system]
+requires = ["setuptools>=61.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "gbnf-gate"
+version = "0.1.0"
+description = "Offline, zero-dependency static linter, deterministic sampler, structural differ, and GitHub Action for llama.cpp / XGrammar / vLLM GBNF grammars."
+readme = "README.md"
+license = { text = "MIT" }
+requires-python = ">=3.10"
+authors = [
+    { name = "sniplayergamer-hash" }
+]
+keywords = ["gbnf", "llama-cpp", "llm", "structured-output", "grammar", "linter", "sarif", "github-action"]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Environment :: Console",
+    "Intended Audience :: Developers",
+    "License :: OSI Approved :: MIT License",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Topic :: Software Development :: Quality Assurance",
+]
+dependencies = []
+
+[project.scripts]
+gbnf-gate = "gbnf_gate.cli:main"
+
+[project.urls]
+Homepage = "https://github.com/sniplayergamer-hash/gbnf-gate"
+Repository = "https://github.com/sniplayergamer-hash/gbnf-gate"
+Issues = "https://github.com/sniplayergamer-hash/gbnf-gate/issues"
+
+[tool.setuptools.packages.find]
+include = ["gbnf_gate*"]

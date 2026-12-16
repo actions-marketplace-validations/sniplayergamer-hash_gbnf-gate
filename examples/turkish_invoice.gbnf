@@ -1,0 +1,6 @@
+# Türkçe e-fatura özeti için sınırlı GBNF grameri
+root     ::= "{\"fatura_no\":\"" fatura-no "\",\"musteri\":\"" tr-metin "\",\"tutar\":" tutar ",\"para_birimi\":\"" para "\"}"
+fatura-no ::= [A-Z]{3} [0-9]{4} [0-9]{9}
+tr-metin ::= [a-zA-Z0-9 çğıöşüÇĞİÖŞÜ.-]{1,64}
+tutar    ::= [0-9]{1,9} ("." [0-9]{2})?
+para     ::= "TRY" | "USD" | "EUR"

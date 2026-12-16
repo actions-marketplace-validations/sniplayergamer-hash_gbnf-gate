@@ -1,0 +1,30 @@
+# gbnf-gate
+
+> Offline, zero-dependency Python 3.10+ static linter, deterministic sample generator, structural AST differ, and GitHub Action for llama.cpp, XGrammar, and vLLM GBNF (`.gbnf`) grammars.
+
+## Install
+
+- GitHub install: `pip install git+https://github.com/sniplayergamer-hash/gbnf-gate.git`
+- Run from source: `python3 -m gbnf_gate.cli lint examples/`
+
+## Key Capabilities
+
+- Static analysis (`GB001`–`GB014`): missing `root`, undefined rule refs with Levenshtein hints, duplicates, llama.cpp top-level newline rule boundary checks, inverted char ranges, invalid/chained quantifiers, direct and indirect left recursion (`GB007`), nullable infinite cycles (`GB008`), non-productive rules (`GB009`), unreachable rules (`GB010`), unbounded broad repetition risk (`GB011`), camelCase naming (`GB012`), BiDi Trojan Source Unicode (`GB013`), and redacted secret scanning (`GB014`).
+- Deterministic bounded sample generation (`gbnf-gate sample <file> --count 3 --seed 42`).
+- Structural AST diffing (`gbnf-gate diff base.gbnf target.gbnf --fail-on-breaking`).
+- Output formats: `text`, `json`, `sarif` (SARIF 2.1.0), `github` (escaped annotations), `md`.
+- Composite GitHub Action (`action.yml`, Marketplace-compliant).
+
+## Repository Map
+
+- [README.md](README.md): Usage, verified CLI output, rule catalog, competitor comparison, and security notes.
+- [action.yml](action.yml): Composite GitHub Action entry point.
+- [pyproject.toml](pyproject.toml): Package metadata (zero runtime dependencies).
+- [gbnf_gate/parser.py](gbnf_gate/parser.py): Linear-time GBNF lexer and parser with llama.cpp special-token and newline semantics.
+- [gbnf_gate/analyzer.py](gbnf_gate/analyzer.py): Static analysis engine (`GB001`–`GB014`).
+- [gbnf_gate/sampler.py](gbnf_gate/sampler.py): Deterministic shortest-derivation bounded sample generator.
+- [gbnf_gate/differ.py](gbnf_gate/differ.py): Structural AST diff engine.
+- [gbnf_gate/formatters.py](gbnf_gate/formatters.py): `text`, `json`, `sarif`, `github`, and `md` formatters.
+- [gbnf_gate/cli.py](gbnf_gate/cli.py): CLI entry point (`lint`, `sample`, `diff`, `rules`).
+- [examples/](examples/): Ready-to-use bounded JSON, `<think>` tool-call, and Turkish invoice GBNF grammars.
+- [tests/](tests/): 59 unit, real-world grammar, E2E CLI/Action, and adversarial security tests.
